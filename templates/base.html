@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Lunch-Era - Rescata comida, alimenta el futuro 🌱{% endblock %}</title>
+    
+    <!-- PWA Configuration -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Lunch-Era">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <meta name="theme-color" content="#E83E8C">
+    <meta name="msapplication-TileColor" content="#00A86B">
+    <meta name="msapplication-TileImage" content="/static/icons/icon-144.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        /* New Color Palette */
+        :root {
+            --magenta: #E83E8C;
+            --magenta-dark: #C2185B;
+            --magenta-light: #F8BBD9;
+            --green: #00A86B;
+            --green-dark: #008C52;
+            --green-light: #E8F5E9;
+            --gray: #6B7280;
+            --dark: #2D3748;
+        }
+        
+        .bg-gradient-lunch {
+            background: linear-gradient(135deg, var(--magenta) 0%, var(--green) 100%);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--magenta) 0%, var(--magenta-dark) 100%);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px -5px rgba(232, 62, 140, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+            transition: transform 0.2s;
+        }
+        
+        .btn-success:hover {
+            transform: scale(1.05);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -10px rgba(232, 62, 140, 0.2);
+        }
+        
+        .tag-magenta {
+            background-color: var(--magenta-light);
+            color: var(--magenta-dark);
+        }
+        
+        .tag-green {
+            background-color: var(--green-light);
+            color: var(--green-dark);
+        }
+        
+        .text-magenta {
+            color: var(--magenta);
+        }
+        
+        .text-green {
+            color: var(--green);
+        }
+        
+        .border-magenta {
+            border-color: var(--magenta);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+    
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/static/js/sw.js')
+                .then(function(reg) {
+                    console.log('Service Worker registered!');
+                })
+                .catch(function(err) {
+                    console.log('Service Worker failed: ', err);
+                });
+        });
+    }
+    </script>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-lg border-b-4 border-magenta sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="text-2xl font-bold flex items-center gap-2">
+                    <span class="text-3xl">🍱</span>
+                    <span class="bg-gradient-lunch bg-clip-text text-transparent">Lunch-Era</span>
+                </a>
+                
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="text-gray-700 hover:text-magenta transition font-medium">Inicio</a>
+                    <a href="/paquetes/" class="text-gray-700 hover:text-magenta transition font-medium">Paquetes</a>
+                    <a href="/explorar/" class="text-gray-700 hover:text-magenta transition font-medium">Explorar</a>
+                    <a href="/como-funciona/" class="text-gray-700 hover:text-magenta transition font-medium">¿Cómo funciona?</a>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    {% if user.is_authenticated %}
+                        <span class="text-sm text-gray-600">👋 {{ user.username }}</span>
+                        {% if user.user_type == 'negocio' %}
+                            <a href="/mi-negocio/" class="bg-gradient-lunch text-white px-4 py-2 rounded-full text-sm font-semibold hover:shadow-lg transition">
+                                Mi Negocio
+                            </a>
+                        {% endif %}
+                        <a href="/logout/" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold hover:bg-gray-300 transition">Salir</a>
+                    {% else %}
+                        <a href="/login/" class="text-gray-700 hover:text-magenta transition font-medium">Iniciar Sesión</a>
+                        <a href="/registro/" class="btn-primary text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            Registrarse
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">🍱 Lunch-Era - Rescatando comida, alimentando el futuro 🌱</p>
+            <p class="text-sm text-gray-400">© 2025 Lunch-Era. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

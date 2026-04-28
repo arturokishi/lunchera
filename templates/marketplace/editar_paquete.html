@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Paquete - Lunch-Era 🍱{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-gradient-lunch p-6">
+                <h1 class="text-2xl font-bold text-white">✏️ Editar Paquete</h1>
+                <p class="text-white/80 mt-1">Actualiza la información de tu paquete sorpresa</p>
+            </div>
+            
+            <form method="post" class="p-6 space-y-5">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Título del paquete</label>
+                    <input type="text" name="titulo" value="{{ paquete.titulo }}" required 
+                           class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta focus:ring-1 focus:ring-magenta">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Descripción</label>
+                    <textarea name="descripcion" rows="4" 
+                              class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta focus:ring-1 focus:ring-magenta">{{ paquete.descripcion }}</textarea>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Precio original</label>
+                        <input type="number" name="precio_original" step="0.01" value="{{ paquete.precio_original }}" required 
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Precio descuento</label>
+                        <input type="number" name="precio_descuento" step="0.01" value="{{ paquete.precio_descuento }}" required 
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Tipo de comida</label>
+                        <select name="tipo_comida" class="w-full border border-gray-300 rounded-xl px-4 py-3">
+                            <option value="tacos" {% if paquete.tipo_comida == 'tacos' %}selected{% endif %}>🌮 Tacos</option>
+                            <option value="tortas" {% if paquete.tipo_comida == 'tortas' %}selected{% endif %}>🥪 Tortas</option>
+                            <option value="tamales" {% if paquete.tipo_comida == 'tamales' %}selected{% endif %}>🫔 Tamales</option>
+                            <option value="elotes" {% if paquete.tipo_comida == 'elotes' %}selected{% endif %}>🌽 Elotes</option>
+                            <option value="churros" {% if paquete.tipo_comida == 'churros' %}selected{% endif %}>🥨 Churros</option>
+                            <option value="pozole" {% if paquete.tipo_comida == 'pozole' %}selected{% endif %}>🍲 Pozole</option>
+                            <option value="pan" {% if paquete.tipo_comida == 'pan' %}selected{% endif %}>🥖 Pan</option>
+                            <option value="cafe" {% if paquete.tipo_comida == 'cafe' %}selected{% endif %}>☕ Café</option>
+                            <option value="comida_corrida" {% if paquete.tipo_comida == 'comida_corrida' %}selected{% endif %}>🍽️ Comida Corrida</option>
+                            <option value="otro" {% if paquete.tipo_comida == 'otro' %}selected{% endif %}>📦 Otro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Cantidad disponible</label>
+                        <input type="number" name="cantidad" value="{{ paquete.cantidad }}" required 
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Pickup inicio</label>
+                        <input type="datetime-local" name="pickup_inicio" value="{{ paquete.pickup_inicio|date:'Y-m-d\TH:i' }}" required 
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Pickup fin</label>
+                        <input type="datetime-local" name="pickup_fin" value="{{ paquete.pickup_fin|date:'Y-m-d\TH:i' }}" required 
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Restantes (stock actual)</label>
+                    <input type="number" name="restantes" value="{{ paquete.restantes }}" required 
+                           class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-magenta">
+                    <p class="text-xs text-gray-400 mt-1">Número de paquetes aún disponibles</p>
+                </div>
+                
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-semibold">
+                        💾 Guardar Cambios
+                    </button>
+                    <a href="/mi-negocio/" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-semibold text-center hover:bg-gray-300 transition">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+            
+            <div class="bg-gray-50 px-6 py-4 border-t">
+                <p class="text-sm text-gray-500 text-center">
+                    Los paquetes se muestran automáticamente en la página principal
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

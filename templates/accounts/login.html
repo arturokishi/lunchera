@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - Salvado 🇲🇽{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gradient-mexico text-white text-center py-6">
+            <h1 class="text-2xl font-bold">🇲🇽 Bienvenido a Salvado</h1>
+            <p class="text-sm opacity-90">Inicia sesión para rescatar comida</p>
+        </div>
+        
+        <form method="post" class="p-6">
+            {% csrf_token %}
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Usuario</label>
+                <input type="text" name="username" required 
+                       class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-green-500">
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+                <input type="password" name="password" required 
+                       class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-green-500">
+            </div>
+            
+            <button type="submit" class="w-full btn-mexico text-white py-2 rounded-lg font-semibold">
+                Iniciar Sesión
+            </button>
+        </form>
+        
+        <div class="text-center pb-6">
+            <p class="text-gray-600">¿No tienes cuenta? 
+                <a href="/registro/" class="text-green-600 hover:underline">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

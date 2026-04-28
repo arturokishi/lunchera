@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lunch-Era - Rescata comida, alimenta el futuro 🌱{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-lunch text-white py-20">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-5xl font-bold mb-4">🍱 ¡Rescata comida, alimenta el futuro!</h1>
+        <p class="text-xl mb-8 opacity-90">Paquetes sorpresa de tus restaurantes favoritos a súper precio</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/paquetes/" class="bg-white text-magenta px-8 py-3 rounded-full text-lg font-bold hover:shadow-lg transition">
+                Ver Paquetes
+            </a>
+            <a href="/explorar/" class="bg-white/20 backdrop-blur text-white px-8 py-3 rounded-full text-lg font-bold hover:bg-white/30 transition">
+                Explorar en Mapa
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Paquetes Destacados -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4 text-dark">🎁 Paquetes Sorpresa</h2>
+        <p class="text-center text-gray-500 mb-12">¡Hasta 70% de descuento! Reserva el tuyo</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for paquete in paquetes_destacados %}
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover border border-gray-100">
+                <div class="relative">
+                    <div class="bg-gradient-lunch h-40 flex items-center justify-center">
+                        <span class="text-7xl">🍱</span>
+                    </div>
+                    <div class="absolute top-4 right-4 bg-magenta text-white px-3 py-1 rounded-full text-sm font-bold">
+                        -{{ paquete.porcentaje_descuento }}%
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-xl text-dark">{{ paquete.titulo }}</h3>
+                        <span class="text-2xl">{{ paquete.get_tipo_comida_display }}</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-2">{{ paquete.negocio.nombre_negocio }}</p>
+                    <p class="text-gray-400 text-sm mb-4">{{ paquete.descripcion|truncatewords:15 }}</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <span class="text-gray-400 line-through">${{ paquete.precio_original }}</span>
+                            <span class="text-green text-2xl font-bold ml-2">${{ paquete.precio_descuento }}</span>
+                        </div>
+                        <span class="text-sm text-gray-400">🎁 {{ paquete.restantes }} disponibles</span>
+                    </div>
+                    <button onclick="reservarPaquete({{ paquete.id }})" 
+                            class="w-full btn-primary text-white py-3 rounded-xl font-semibold">
+                        Reservar Ahora
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12">
+                <p class="text-gray-400 text-lg">No hay paquetes disponibles en este momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if paquetes_destacados %}
+        <div class="text-center mt-12">
+            <a href="/paquetes/" class="inline-block btn-primary text-white px-8 py-3 rounded-full font-semibold">
+                Ver todos los paquetes →
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div>
+                <div class="text-5xl mb-2">🍽️</div>
+                <div class="text-3xl font-bold text-green">+{{ total_restaurantes }}</div>
+                <p class="text-gray-500">Restaurantes aliados</p>
+            </div>
+            <div>
+                <div class="text-5xl mb-2">🎁</div>
+                <div class="text-3xl font-bold text-magenta">+{{ total_paquetes }}</div>
+                <p class="text-gray-500">Comidas rescatadas</p>
+            </div>
+            <div>
+                <div class="text-5xl mb-2">🌱</div>
+                <div class="text-3xl font-bold text-green">{{ total_kg }} kg</div>
+                <p class="text-gray-500">CO₂ evitado</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-16 bg-gradient-lunch text-white text-center">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold mb-4">¿Tienes un negocio de comida?</h2>
+        <p class="text-xl mb-6 opacity-90">Únete a Lunch-Era y reduce el desperdicio de alimentos</p>
+        <a href="/registro/" class="inline-block bg-white text-magenta px-8 py-3 rounded-full text-lg font-bold hover:shadow-lg transition">
+            Registrar mi negocio
+        </a>
+    </div>
+</section>
+
+<script>
+function reservarPaquete(paqueteId) {
+    {% if user.is_authenticated %}
+        if (confirm('¿Quieres reservar este paquete sorpresa?')) {
+            window.location.href = '/reservar/' + paqueteId + '/';
+        }
+    {% else %}
+        if (confirm('Para reservar necesitas iniciar sesión. ¿Quieres registrarte ahora?')) {
+            window.location.href = '/registro/';
+        }
+    {% endif %}
+}
+</script>
+{% endblock %}

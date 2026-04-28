@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Icons</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        canvas { margin: 10px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; font-size: 16px; background: #006847; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🇲🇽 Salvado Icon Generator</h1>
+    <p>Click each button to download the icon</p>
+    
+    <div id="icons"></div>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        const container = document.getElementById('icons');
+        
+        sizes.forEach(size => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            canvas.style.width = '80px';
+            canvas.style.height = '80px';
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Background - Mexican flag colors
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#006847');
+            grad.addColorStop(1, '#CE1126');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+            
+            // White circle
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2 - 5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            
+            // Mexican flag eagle (simplified)
+            ctx.font = `${Math.floor(size/2)}px Arial`;
+            ctx.fillStyle = '#006847';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🦅', size/2, size/2);
+            
+            // Add to page
+            const div = document.createElement('div');
+            div.style.display = 'inline-block';
+            div.style.margin = '10px';
+            div.style.textAlign = 'center';
+            div.innerHTML = `
+                <canvas width="${size}" height="${size}" style="width:80px;height:80px"></canvas>
+                <br>
+                <button onclick="downloadIcon(${size})">Download ${size}x${size}</button>
+            `;
+            
+            // Copy canvas to the new canvas
+            const newCanvas = div.querySelector('canvas');
+            const newCtx = newCanvas.getContext('2d');
+            newCtx.drawImage(canvas, 0, 0);
+            
+            container.appendChild(div);
+        });
+        
+        function downloadIcon(size) {
+            const canvas = document.querySelectorAll('canvas');
+            // Find the canvas with this size
+            for(let c of canvas) {
+                if(c.width === size) {
+                    const link = document.createElement('a');
+                    link.download = `icon-${size}.png`;
+                    link.href = c.toDataURL();
+                    link.click();
+                    break;
+                }
+            }
+        }
+        
+        // Also create a zip of all icons
+        async function downloadAll() {
+            alert('Download each icon individually using the buttons above');
+        }
+    </script>
+    
+    <button onclick="downloadAll()" style="margin-top: 20px;">📦 Download All Icons</button>
+</body>
+</html>
