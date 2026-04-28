@@ -41,3 +41,4 @@ python manage.py createsuperuser
 # Ejecutar servidor
 python manage.py runserver
 
+# lunchera
