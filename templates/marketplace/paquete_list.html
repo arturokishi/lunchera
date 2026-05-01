@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
 
-{% block title %}Paquetes Sorpresa - Salvado 🇲🇽{% endblock %}
+{% block title %}Paquetes Sorpresa - Lunch-Era 🍱{% endblock %}
 
 {% block content %}
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-2">Paquetes Sorpresa 🎁</h1>
-    <p class="text-gray-600 mb-8">¡Rescata comida deliciosa a súper precio!</p>
+    <h1 class="text-3xl font-bold mb-2 text-dark">🎁 Paquetes Sorpresa</h1>
+    <p class="text-gray-500 mb-8">¡Rescata comida deliciosa a súper precio!</p>
     
     <!-- Search and Filter -->
-    <div class="bg-white rounded-lg shadow-md p-4 mb-8">
+    <div class="bg-white rounded-xl shadow-md p-5 mb-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <input type="text" id="search" placeholder="Buscar paquetes..." class="border rounded-lg px-4 py-2">
-            <select id="tipo_comida" class="border rounded-lg px-4 py-2">
+            <input type="text" id="search" placeholder="Buscar paquetes..." class="border border-gray-200 rounded-xl px-4 py-2 focus:outline-none focus:border-magenta focus:ring-1 focus:ring-magenta">
+            <select id="tipo_comida" class="border border-gray-200 rounded-xl px-4 py-2 focus:outline-none focus:border-magenta">
                 <option value="">Todos los tipos</option>
                 <option value="tacos">🌮 Tacos</option>
                 <option value="tortas">🥪 Tortas</option>
@@ -22,9 +22,9 @@
                 <option value="pan">🥖 Pan</option>
                 <option value="cafe">☕ Café</option>
             </select>
-            <input type="text" id="ubicacion" placeholder="Tu ubicación (CDMX, GDL, MTY...)" class="border rounded-lg px-4 py-2">
-            <button onclick="filtrarPaquetes()" class="bg-green-600 text-white rounded-lg px-4 py-2 hover:bg-green-700">
-                Buscar
+            <input type="text" id="ubicacion" placeholder="Tu ubicación (CDMX, GDL, MTY...)" class="border border-gray-200 rounded-xl px-4 py-2 focus:outline-none focus:border-magenta">
+            <button onclick="filtrarPaquetes()" class="btn-primary text-white rounded-xl px-4 py-2 font-semibold">
+                🔍 Buscar
             </button>
         </div>
     </div>
@@ -32,73 +32,78 @@
     <!-- Paquetes Grid -->
     <div id="paquetes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for paquete in paquetes %}
-        <div class="bg-white rounded-lg shadow-md overflow-hidden card-hover">
-            {% if paquete.imagen_principal %}
-            <img src="{{ paquete.imagen_principal.url }}" alt="{{ paquete.titulo }}" class="w-full h-48 object-cover">
-            {% else %}
-            <div class="w-full h-48 bg-gradient-mexico flex items-center justify-center text-white text-4xl">
-                🎁
-            </div>
-            {% endif %}
-            <div class="p-4">
-                <div class="flex justify-between items-start mb-2">
-                    <h2 class="text-xl font-semibold">{{ paquete.titulo }}</h2>
-                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">
-                        -{{ paquete.porcentaje_descuento }}%
-                    </span>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover border border-gray-100">
+            <div class="relative">
+                {% if paquete.imagen_principal %}
+                <img src="{{ paquete.imagen_principal.url }}" alt="{{ paquete.titulo }}" class="w-full h-48 object-cover">
+                {% else %}
+                <div class="w-full h-48 bg-gradient-lunch flex items-center justify-center text-white text-5xl">
+                    🍱
                 </div>
-                <p class="text-gray-600 text-sm mb-2">{{ paquete.negocio.nombre_negocio }}</p>
-                <p class="text-gray-500 text-sm mb-3">{{ paquete.descripcion|truncatewords:15 }}</p>
-                <div class="flex justify-between items-center mb-3">
+                {% endif %}
+                <div class="absolute top-3 right-3 bg-magenta text-white px-2 py-1 rounded-full text-xs font-bold">
+                    -{{ paquete.porcentaje_descuento }}%
+                </div>
+                <!-- Guest browsing indicator -->
+                {% if not user.is_authenticated %}
+                <div class="absolute top-3 left-3 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full font-medium shadow-md">
+                    🔒 Inicia sesión
+                </div>
+                {% endif %}
+            </div>
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-2">
+                    <h2 class="text-xl font-bold text-dark">{{ paquete.titulo }}</h2>
+                    <span class="text-2xl">{{ paquete.get_tipo_comida_display }}</span>
+                </div>
+                <p class="text-gray-500 text-sm mb-2">{{ paquete.negocio.nombre_negocio }}</p>
+                <p class="text-gray-400 text-sm mb-4">{{ paquete.descripcion|truncatewords:15 }}</p>
+                <div class="flex justify-between items-center mb-4">
                     <div>
                         <span class="text-gray-400 line-through">${{ paquete.precio_original }}</span>
-                        <span class="text-green-600 text-2xl font-bold ml-2">${{ paquete.precio_descuento }}</span>
+                        <span class="text-green text-2xl font-bold ml-2">${{ paquete.precio_descuento }}</span>
                     </div>
-                    <span class="text-sm text-gray-500">⭐ {{ paquete.get_tipo_comida_display }}</span>
+                    <span class="text-sm text-gray-400">🎁 {{ paquete.restantes }} disponibles</span>
                 </div>
-                <div class="flex justify-between items-center">
-                    <div class="text-sm text-gray-500">
-                        📍 {{ paquete.negocio.direccion_negocio|truncatechars:30 }}
-                    </div>
-                    <button onclick="reservarPaquete({{ paquete.id }})" 
-                            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
-                        Reservar
-                    </button>
-                </div>
+                <button onclick="reservarPaquete({{ paquete.id }})" 
+                        class="w-full btn-primary text-white py-2 rounded-xl font-semibold transition">
+                    Reservar Ahora
+                </button>
             </div>
         </div>
         {% empty %}
         <div class="col-span-full text-center py-12">
-            <p class="text-gray-500 text-lg">No hay paquetes disponibles en este momento.</p>
-            <p class="text-gray-400">¡Vuelve más tarde!</p>
+            <p class="text-gray-400 text-lg">No hay paquetes disponibles en este momento.</p>
+            <p class="text-gray-400 text-sm">¡Vuelve más tarde!</p>
         </div>
         {% endfor %}
     </div>
 </div>
 
 <script>
-function reservarPaquete(paqueteId) {
-    {% if user.is_authenticated %}
-        if (confirm('¿Quieres reservar este paquete?')) {
-            window.location.href = '/reservar/' + paqueteId + '/';
-        }
-    {% else %}
-        alert('Por favor inicia sesión para reservar paquetes');
-        window.location.href = '/login/';
-    {% endif %}
-}
+    function reservarPaquete(paqueteId) {
+        {% if user.is_authenticated %}
+            if (confirm('¿Quieres reservar este paquete sorpresa?')) {
+                window.location.href = '/reservar/' + paqueteId + '/';
+            }
+        {% else %}
+            if (confirm('Para reservar necesitas iniciar sesión. ¿Quieres iniciar sesión ahora?')) {
+                window.location.href = '/login/?next=/reservar/' + paqueteId + '/';
+            }
+        {% endif %}
+    }
 
-function filtrarPaquetes() {
-    var search = document.getElementById('search').value;
-    var tipo = document.getElementById('tipo_comida').value;
-    var ubicacion = document.getElementById('ubicacion').value;
-    
-    var url = '/paquetes/?';
-    if (search) url += 'search=' + search + '&';
-    if (tipo) url += 'tipo_comida=' + tipo + '&';
-    if (ubicacion) url += 'ubicacion=' + ubicacion + '&';
-    
-    window.location.href = url;
-}
+    function filtrarPaquetes() {
+        var search = document.getElementById('search').value;
+        var tipo = document.getElementById('tipo_comida').value;
+        var ubicacion = document.getElementById('ubicacion').value;
+        
+        var url = '/paquetes/?';
+        if (search) url += 'search=' + search + '&';
+        if (tipo) url += 'tipo_comida=' + tipo + '&';
+        if (ubicacion) url += 'ubicacion=' + ubicacion + '&';
+        
+        window.location.href = url;
+    }
 </script>
 {% endblock %}

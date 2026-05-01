@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+        # Third-party
+    'webpush',
+
         # Nuestras apps
     'accounts',
     'marketplace',
@@ -71,6 +74,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.webpush_keys',  # Add this
             ],
         },
     },
@@ -155,3 +159,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+
+# Web Push Settings
+WEBPUSH_SETTINGS = {
+    "VAPID_PUBLIC_KEY": "0400912fdc400c1736480482c15d2c8944632835f3daffada506b40b09a48b8c088d99857a59d6a0e9e66b6ce5e8cc213d29ce78e31954f3d58e009e03673c7882",
+    "VAPID_PRIVATE_KEY": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg9MjXTNkCV1bqPEk6DB7FIclAfWtnkTQxpaS3oKjZvbahRANCAAQAkS/cQAwXNkgEgsFdLIlEYyg189r/raUGtAsJpIuMCI2ZhXpZ1qDp5mts5ejMIT0pznjjGVTz1Y4AngNnPHiC",
+    "VAPID_ADMIN_EMAIL": "arturokg03@gmail.com"
+}

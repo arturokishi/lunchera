@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cómo Funciona - Lunch-Era 🍱{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-lunch text-white py-16">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">¿Cómo funciona Lunch-Era? 🍱</h1>
+        <p class="text-xl opacity-90 max-w-2xl mx-auto">
+            Rescatamos comida que se va a desperdiciar y la ponemos en tus manos a súper precio
+        </p>
+    </div>
+</section>
+
+<!-- 3 Simple Steps -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4 text-dark">Tres pasos sencillos</h2>
+        <p class="text-center text-gray-500 mb-12">Así de fácil es rescatar comida y ahorrar dinero</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Step 1 -->
+            <div class="text-center">
+                <div class="w-24 h-24 bg-magenta-light rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <span class="text-4xl">1️⃣</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-dark">Descubre</h3>
+                <p class="text-gray-600">
+                    Explora restaurantes cerca de ti en el mapa o navega por los paquetes disponibles. 
+                    Filtra por tipo de comida, distancia o precio.
+                </p>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="text-center">
+                <div class="w-24 h-24 bg-magenta-light rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <span class="text-4xl">2️⃣</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-dark">Reserva</h3>
+                <p class="text-gray-600">
+                    Elige tu paquete sorpresa favorito, reserva con un clic y recibe un código único 
+                    de recolección. Paga directo en el local o en línea.
+                </p>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="text-center">
+                <div class="w-24 h-24 bg-magenta-light rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <span class="text-4xl">3️⃣</span>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-dark">Recoge</h3>
+                <p class="text-gray-600">
+                    Pasa por tu pedido en el horario indicado, muestra tu código y disfruta de 
+                    comida deliciosa a súper precio. ¡Y ayudaste al planeta! 🌱
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- For Restaurants Section -->
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row items-center gap-12">
+            <div class="md:w-1/2 text-center md:text-left">
+                <div class="inline-block bg-magenta-light text-magenta-dark px-4 py-1 rounded-full text-sm font-semibold mb-4">
+                    Para Negocios
+                </div>
+                <h2 class="text-3xl font-bold mb-4 text-dark">¿Tienes un restaurante o negocio de comida?</h2>
+                <p class="text-gray-600 mb-6">
+                    Convierte tu comida no vendida en ingresos adicionales, reduce el desperdicio 
+                    y atrae nuevos clientes. Todo con una plataforma fácil de usar.
+                </p>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-center gap-3">
+                        <span class="text-green text-xl">✓</span>
+                        <span class="text-gray-700">Lista paquetes sorpresa en minutos</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-green text-xl">✓</span>
+                        <span class="text-gray-700">Precios dinámicos optimizados por IA</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-green text-xl">✓</span>
+                        <span class="text-gray-700">Dashboard con estadísticas en tiempo real</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-green text-xl">✓</span>
+                        <span class="text-gray-700">Sin costos ocultos, solo pagas por resultados</span>
+                    </li>
+                </ul>
+                <a href="/registro/" class="inline-block btn-primary text-white px-8 py-3 rounded-full font-semibold">
+                    Registrar mi negocio
+                </a>
+            </div>
+            <div class="md:w-1/2">
+                <div class="bg-gradient-lunch rounded-2xl p-8 text-white text-center">
+                    <div class="text-6xl mb-4">🏪</div>
+                    <h3 class="text-2xl font-bold mb-3">Ejemplo: Taquería "El Buen Sabor"</h3>
+                    <p class="mb-4 opacity-90">
+                        Esta taquería vendía 20 paquetes sorpresa la semana pasada, recuperando 
+                        <span class="font-bold">$2,500 MXN</span> que antes tiraba a la basura.
+                    </p>
+                    <div class="bg-white/20 rounded-xl p-4">
+                        <div class="flex justify-between text-sm">
+                            <span>🌮 Paquetes vendidos:</span>
+                            <span class="font-bold">20</span>
+                        </div>
+                        <div class="flex justify-between text-sm mt-2">
+                            <span>💰 Ingreso adicional:</span>
+                            <span class="font-bold">$2,500 MXN</span>
+                        </div>
+                        <div class="flex justify-between text-sm mt-2">
+                            <span>🌱 Comida rescatada:</span>
+                            <span class="font-bold">~40 kg</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4 text-dark">Preguntas Frecuentes</h2>
+        <p class="text-center text-gray-500 mb-12">Todo lo que necesitas saber sobre Lunch-Era</p>
+        
+        <div class="max-w-3xl mx-auto space-y-4">
+            <details class="border border-gray-200 rounded-xl p-5">
+                <summary class="font-semibold text-dark cursor-pointer">¿Qué incluye un paquete sorpresa?</summary>
+                <p class="text-gray-600 mt-3 pl-4">
+                    El contenido varía según el restaurante. Pueden ser platillos preparados, ingredientes,
+                    postres o una combinación. Todo es comida perfectamente comestible que no se vendió
+                    durante el día. El precio es 30-60% menor al original.
+                </p>
+            </details>
+            
+            <details class="border border-gray-200 rounded-xl p-5">
+                <summary class="font-semibold text-dark cursor-pointer">¿Cómo sé que la comida está en buen estado?</summary>
+                <p class="text-gray-600 mt-3 pl-4">
+                    Los restaurantes son responsables de la calidad de su comida. Todos los negocios son
+                    verificados y calificados por otros usuarios. Si tienes un problema, nuestro equipo
+                    de soporte está disponible para ayudarte.
+                </p>
+            </details>
+            
+            <details class="border border-gray-200 rounded-xl p-5">
+                <summary class="font-semibold text-dark cursor-pointer">¿Cómo pago mi pedido?</summary>
+                <p class="text-gray-600 mt-3 pl-4">
+                    Actualmente pagas directamente en el local al momento de recoger tu pedido.
+                    Próximamente añadiremos pagos en línea con tarjeta, Mercado Pago y OXXO.
+                </p>
+            </details>
+            
+            <details class="border border-gray-200 rounded-xl p-5">
+                <summary class="font-semibold text-dark cursor-pointer">¿Puedo cancelar una reservación?</summary>
+                <p class="text-gray-600 mt-3 pl-4">
+                    Sí, puedes cancelar sin costo hasta 30 minutos antes del horario de recolección.
+                    Después de ese tiempo, la reservación no es reembolsable para evitar que se desperdicie
+                    la comida.
+                </p>
+            </details>
+            
+            <details class="border border-gray-200 rounded-xl p-5">
+                <summary class="font-semibold text-dark cursor-pointer">¿Cómo me registro como restaurante?</summary>
+                <p class="text-gray-600 mt-3 pl-4">
+                    Ve a la sección "Registrarse", selecciona "Negocio", completa tus datos y
+                    comienza a listar tus paquetes. Nuestro equipo verificará tu negocio en menos de 24 horas.
+                </p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="py-16 bg-gradient-lunch text-white text-center">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold mb-4">¿Listo para empezar?</h2>
+        <p class="text-xl mb-8 opacity-90 max-w-lg mx-auto">
+            Únete a la comunidad que rescata comida, ahorra dinero y ayuda al planeta
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/registro/" class="bg-white text-magenta px-8 py-3 rounded-full font-bold hover:shadow-lg transition">
+                Crear cuenta gratis
+            </a>
+            <a href="/paquetes/" class="bg-white/20 backdrop-blur text-white px-8 py-3 rounded-full font-bold hover:bg-white/30 transition">
+                Explorar paquetes
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

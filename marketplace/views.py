@@ -11,11 +11,11 @@ import json
 
 
 def home_view(request):
-    """Homepage with featured packages"""
-    from django.db import models
+    """Homepage with featured packages (public)"""
+    
     paquetes_destacados = PaqueteSorprendente.objects.filter(
         estado='activo'
-    ).select_related('negocio')[:6]  # Show top 6
+    ).select_related('negocio')[:6]
     
     total_restaurantes = User.objects.filter(
         user_type='negocio', 
@@ -24,7 +24,7 @@ def home_view(request):
     ).distinct().count()
     
     total_paquetes = PaqueteSorprendente.objects.filter(estado='activo').count()
-    total_kg = total_paquetes * 2  # ~2kg per bag
+    total_kg = total_paquetes * 2
     
     context = {
         'paquetes_destacados': paquetes_destacados,
@@ -40,7 +40,11 @@ class PaqueteListView(ListView):
     context_object_name = 'paquetes'
     
     def get_queryset(self):
-        queryset = PaqueteSorprendente.objects.filter(estado='activo')
+        # For restaurant users, only show THEIR packages
+        if self.request.user.is_authenticated and self.request.user.user_type == 'negocio':
+            queryset = PaqueteSorprendente.objects.filter(negocio=self.request.user)
+        else:
+            queryset = PaqueteSorprendente.objects.filter(estado='activo')
         
         # Search filter
         search = self.request.GET.get('search')
@@ -52,22 +56,26 @@ class PaqueteListView(ListView):
         if tipo:
             queryset = queryset.filter(tipo_comida=tipo)
         
-        # Filter by restaurant
+        # Filter by restaurant (only for customers)
         negocio_id = self.request.GET.get('negocio')
-        if negocio_id:
+        if negocio_id and self.request.user.user_type != 'negocio':
             queryset = queryset.filter(negocio_id=negocio_id)
         
         return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['negocios'] = User.objects.filter(user_type='negocio', es_verificado=True)
+        # Only show other restaurants to customers, not to business owners
+        if not self.request.user.is_authenticated or self.request.user.user_type != 'negocio':
+            context['negocios'] = User.objects.filter(user_type='negocio', es_verificado=True)
         return context
 
 
 @login_required
 def restaurant_dashboard(request):
     """Dashboard para dueños de negocio"""
+
+
     
     if request.user.user_type != 'negocio':
         messages.error(request, 'No tienes acceso a esta página')
@@ -116,11 +124,10 @@ def restaurant_dashboard(request):
     return render(request, 'marketplace/restaurant_dashboard.html', context)
 
 
-@login_required
+# Remove this line: @login_required
 def customer_map(request):
-    """Map view for customers to find nearby restaurants"""
+    """Map view for customers to find nearby restaurants (guest accessible)"""
     
-    # Get all restaurants with active packages
     negocios = User.objects.filter(
         user_type='negocio',
         es_verificado=True,
@@ -128,7 +135,6 @@ def customer_map(request):
         paquetes_activos=models.Count('paquetes', filter=models.Q(paquetes__estado='activo'))
     ).filter(paquetes_activos__gt=0)
     
-    # Prepare JSON data for JavaScript map
     restaurantes_json = []
     for negocio in negocios:
         if negocio.latitud and negocio.longitud:
@@ -147,7 +153,7 @@ def customer_map(request):
         'restaurantes_json': json.dumps(restaurantes_json),
     }
     
-    return render(request, 'marketplace/customer_map_real.html', context)
+    return render(request, 'marketplace/explorar.html', context)
 
 
 @login_required
@@ -166,7 +172,7 @@ def restaurant_list(request):
 
 @login_required
 def crear_paquete(request):
-    """Create a new surprise bag"""
+    """Create a new surprise bag with image"""
     
     if request.method == 'POST' and request.user.user_type == 'negocio':
         try:
@@ -184,6 +190,12 @@ def crear_paquete(request):
                 hora_limite=request.POST.get('pickup_fin'),
                 incluye=request.POST.get('incluye', ''),
             )
+            
+            # Handle image upload
+            if request.FILES.get('imagen_principal'):
+                paquete.imagen_principal = request.FILES['imagen_principal']
+                paquete.save()
+            
             messages.success(request, '¡Paquete creado exitosamente!')
         except Exception as e:
             messages.error(request, f'Error al crear paquete: {e}')

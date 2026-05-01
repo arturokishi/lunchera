@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explorar - Lunch-Era 🍱{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+    .restaurant-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .restaurant-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px -5px rgba(232, 62, 140, 0.2);
+        border-left: 4px solid var(--magenta);
+    }
+    .restaurant-card.active {
+        border-left: 4px solid var(--magenta);
+        background: linear-gradient(90deg, #FFF5F8 0%, white 100%);
+    }
+    .distance-badge {
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+    }
+    .filter-chip {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .filter-chip.active {
+        background: var(--magenta) !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col lg:flex-row h-screen bg-gray-50">
+    <!-- Left Panel - Restaurant List -->
+    <div class="w-full lg:w-2/5 bg-white shadow-xl z-10 flex flex-col">
+        <!-- Header -->
+        <div class="p-5 border-b sticky top-0 bg-white z-20">
+            <h1 class="text-2xl font-bold text-dark">🍱 Explorar</h1>
+            <p class="text-gray-500 text-sm">Encuentra paquetes sorpresa cerca de ti</p>
+            
+            <!-- Search Bar -->
+            <div class="mt-4">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Buscar restaurante o comida..." 
+                           class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-magenta focus:ring-1 focus:ring-magenta">
+                    <span class="absolute left-3 top-3 text-gray-400">🔍</span>
+                </div>
+            </div>
+            
+            <!-- Filter Chips -->
+            <div class="flex gap-2 mt-4 overflow-x-auto pb-2">
+                <button class="filter-chip active px-4 py-1.5 rounded-full text-sm bg-magenta text-white" data-filter="all">
+                    Todos
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="tacos">
+                    🌮 Tacos
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="tortas">
+                    🥪 Tortas
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="tamales">
+                    🫔 Tamales
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="elotes">
+                    🌽 Elotes
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="churros">
+                    🥨 Churros
+                </button>
+                <button class="filter-chip px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-magenta hover:text-white transition" data-filter="cafe">
+                    ☕ Café
+                </button>
+            </div>
+        </div>
+        
+        <!-- Restaurant List -->
+        <div id="restaurantList" class="flex-1 overflow-y-auto p-4 space-y-3">
+            {% for negocio in negocios %}
+            <div class="restaurant-card bg-white rounded-xl border border-gray-100 p-4 shadow-sm"
+                 data-id="{{ negocio.id }}"
+                 data-lat="{{ negocio.latitud }}"
+                     data-lng="{{ negocio.longitud }}"
+                 data-name="{{ negocio.nombre_negocio }}"
+                 data-type="{{ negocio.tipo_negocio|default:'Restaurante' }}"
+                 data-address="{{ negocio.direccion_negocio|default:'Dirección no especificada' }}"
+                 data-packages="{{ negocio.paquetes_activos }}">
+                <div class="flex gap-4">
+                    <div class="w-14 h-14 bg-gradient-lunch rounded-xl flex items-center justify-center text-white text-2xl flex-shrink-0">
+                        🍱
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-dark">{{ negocio.nombre_negocio }}</h3>
+                                <p class="text-gray-500 text-sm">{{ negocio.tipo_negocio|default:"Restaurante" }}</p>
+                            </div>
+                            <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full">
+                                🎁 {{ negocio.paquetes_activos }}
+                            </span>
+                        </div>
+                        <p class="text-gray-400 text-xs mt-2 flex items-center gap-1">
+                            <span>📍</span> {{ negocio.direccion_negocio|truncatechars:40|default:"Dirección no especificada" }}
+                        </p>
+                        <div class="mt-3 flex gap-2">
+                            <button onclick="verPaquetes({{ negocio.id }})" 
+                                    class="text-sm text-magenta font-semibold hover:underline">
+                                Ver paquetes →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12">
+                <p class="text-gray-400">No hay restaurantes registrados aún.</p>
+                <p class="text-sm text-gray-300 mt-2">¡Sé el primero en unirse!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Right Panel - Map -->
+    <div class="hidden lg:block w-3/5 h-screen sticky top-0">
+        <div id="map" class="w-full h-full"></div>
+    </div>
+</div>
+
+<script>
+    // Restaurant data from Django
+    const restaurants = {{ restaurantes_json|safe }};
+    
+    // Initialize map (centered on Mexico City)
+    var map = L.map('map').setView([19.4326, -99.1332], 13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Store markers
+    var markers = {};
+    var currentActiveMarker = null;
+    
+    // Add markers for each restaurant
+    restaurants.forEach(function(r) {
+        if (r.lat && r.lng) {
+            var customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: '<div class="w-10 h-10 bg-magenta rounded-full flex items-center justify-center text-white shadow-lg border-2 border-white">🍱</div>',
+                iconSize: [40, 40],
+                popupAnchor: [0, -20]
+            });
+            
+            var marker = L.marker([r.lat, r.lng], { icon: customIcon }).addTo(map);
+            
+            marker.bindPopup(`
+                <div style="min-width: 200px; font-family: 'Poppins', sans-serif;">
+                    <h3 style="font-weight: bold; margin-bottom: 5px; color: #2D3748;">${r.nombre}</h3>
+                    <p style="color: #666; font-size: 12px; margin-bottom: 5px;">${r.direccion || '📍 Dirección no especificada'}</p>
+                    <p style="color: #E83E8C; font-weight: bold; margin-bottom: 10px;">🎁 ${r.paquetes} paquetes disponibles</p>
+                    <a href="/paquetes/?negocio=${r.id}" style="background: #E83E8C; color: white; padding: 6px 12px; border-radius: 20px; text-decoration: none; font-size: 12px; display: inline-block;">
+                        Ver paquetes →
+                    </a>
+                </div>
+            `);
+            
+            markers[r.id] = marker;
+        }
+    });
+    
+    // Fit map to show all markers
+    if (restaurants.length > 0) {
+        var bounds = [];
+        restaurants.forEach(function(r) {
+            if (r.lat && r.lng) bounds.push([r.lat, r.lng]);
+        });
+        if (bounds.length > 0) map.fitBounds(bounds);
+    }
+    
+    // Function to center map on a restaurant
+    function centrarEnMapa(lat, lng, id) {
+        map.setView([lat, lng], 16);
+        if (markers[id]) {
+            markers[id].openPopup();
+        }
+        // Highlight active card
+        document.querySelectorAll('.restaurant-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.id == id) {
+                card.classList.add('active');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+    
+    // Link restaurant cards to map
+    document.querySelectorAll('.restaurant-card').forEach(card => {
+        card.addEventListener('click', function() {
+            var lat = parseFloat(this.dataset.lat);
+            var lng = parseFloat(this.dataset.lng);
+            var id = this.dataset.id;
+            if (lat && lng) {
+                centrarEnMapa(lat, lng, id);
+            }
+        });
+    });
+    
+    // Filter restaurants
+    function verPaquetes(restaurantId) {
+        window.location.href = '/paquetes/?negocio=' + restaurantId;
+    }
+    
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        var searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('.restaurant-card').forEach(card => {
+            var name = card.dataset.name?.toLowerCase() || '';
+            var type = card.dataset.type?.toLowerCase() || '';
+            var address = card.dataset.address?.toLowerCase() || '';
+            if (name.includes(searchTerm) || type.includes(searchTerm) || address.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+    
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            var filter = this.dataset.filter;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            
+            document.querySelectorAll('.restaurant-card').forEach(card => {
+                if (filter === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    var type = card.dataset.type?.toLowerCase() || '';
+                    if (type.includes(filter)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        });
+    });
+    
+    // Get user's location
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            var userLat = position.coords.latitude;
+            var userLng = position.coords.longitude;
+            
+            var userIcon = L.divIcon({
+                className: 'user-marker',
+                html: '<div class="w-6 h-6 bg-green-500 rounded-full border-2 border-white shadow-lg"></div>',
+                iconSize: [24, 24]
+            });
+            
+            L.marker([userLat, userLng], { icon: userIcon }).addTo(map)
+                .bindPopup('<b>¡Tú estás aquí!</b>');
+            
+            map.setView([userLat, userLng], 14);
+        });
+    }
+</script>
+{% endblock %}

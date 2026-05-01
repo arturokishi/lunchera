@@ -36,6 +36,12 @@
                     <div class="absolute top-4 right-4 bg-magenta text-white px-3 py-1 rounded-full text-sm font-bold">
                         -{{ paquete.porcentaje_descuento }}%
                     </div>
+                    <!-- Guest browsing indicator -->
+                    {% if not user.is_authenticated %}
+                    <div class="absolute top-4 left-4 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full font-medium shadow-md">
+                        🔒 Inicia sesión para reservar
+                    </div>
+                    {% endif %}
                 </div>
                 <div class="p-6">
                     <div class="flex justify-between items-start mb-2">
@@ -109,16 +115,16 @@
 </section>
 
 <script>
-function reservarPaquete(paqueteId) {
-    {% if user.is_authenticated %}
-        if (confirm('¿Quieres reservar este paquete sorpresa?')) {
-            window.location.href = '/reservar/' + paqueteId + '/';
-        }
-    {% else %}
-        if (confirm('Para reservar necesitas iniciar sesión. ¿Quieres registrarte ahora?')) {
-            window.location.href = '/registro/';
-        }
-    {% endif %}
-}
+    function reservarPaquete(paqueteId) {
+        {% if user.is_authenticated %}
+            if (confirm('¿Quieres reservar este paquete sorpresa?')) {
+                window.location.href = '/reservar/' + paqueteId + '/';
+            }
+        {% else %}
+            if (confirm('Para reservar necesitas iniciar sesión. ¿Quieres iniciar sesión ahora?')) {
+                window.location.href = '/login/?next=/reservar/' + paqueteId + '/';
+            }
+        {% endif %}
+    }
 </script>
 {% endblock %}

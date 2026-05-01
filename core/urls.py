@@ -28,6 +28,7 @@ urlpatterns = [
     path('explorar/', customer_map, name='customer_map'),
     path('negocios/', restaurant_list, name='restaurant_list'),
     path('mis-reservas/', mis_reservas, name='mis_reservas'),
+    path('como-funciona/', TemplateView.as_view(template_name='como_funciona.html'), name='como_funciona'),
     
     # API endpoints
     path('api/crear-paquete/', crear_paquete, name='crear_paquete'),
@@ -40,6 +41,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='accounts/login.html'), name='login'),
     path('logout/', custom_logout, name='logout'),
     path('registro/', registro_view, name='registro'),
+    path('explorar/', customer_map, name='customer_map'),
 ]
 
 if settings.DEBUG:

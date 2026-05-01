@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Mi Negocio - Salvado 🇲🇽{% endblock %}
+{% block title %}Mi Negocio - Lunch-Era 🍱{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -15,18 +15,11 @@
     .modal {
         transition: opacity 0.3s ease;
     }
-    .alert {
-        animation: slideIn 0.3s ease;
-    }
-    @keyframes slideIn {
-        from {
-            transform: translateY(-20px);
-            opacity: 0;
-        }
-        to {
-            transform: translateY(0);
-            opacity: 1;
-        }
+    .image-preview {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 12px;
     }
 </style>
 {% endblock %}
@@ -34,13 +27,13 @@
 {% block content %}
 <div class="container mx-auto px-4 py-8">
     <!-- Welcome Header -->
-    <div class="bg-gradient-mexico rounded-2xl p-6 text-white mb-8">
+    <div class="bg-gradient-lunch rounded-2xl p-6 text-white mb-8">
         <div class="flex justify-between items-center">
             <div>
                 <h1 class="text-3xl font-bold">¡Hola, {{ user.nombre_negocio|default:user.username }}! 👋</h1>
                 <p class="text-white/80 mt-2">Estás ayudando a reducir el desperdicio de alimentos en México 🇲🇽</p>
             </div>
-            <button onclick="abrirModalCrear()" class="bg-white text-green-700 px-6 py-3 rounded-xl font-bold hover:bg-yellow-300 transition flex items-center gap-2">
+            <button onclick="abrirModalCrear()" class="bg-white text-magenta px-6 py-3 rounded-xl font-bold hover:shadow-lg transition flex items-center gap-2">
                 <span class="text-xl">➕</span> Nuevo Paquete
             </button>
         </div>
@@ -52,7 +45,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm">Paquetes Activos</p>
-                    <p class="text-3xl font-bold text-green-600">{{ paquetes_activos }}</p>
+                    <p class="text-3xl font-bold text-green">{{ paquetes_activos }}</p>
                 </div>
                 <div class="text-4xl">🎁</div>
             </div>
@@ -62,7 +55,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm">Pedidos Pendientes</p>
-                    <p class="text-3xl font-bold text-yellow-600">{{ pedidos_pendientes }}</p>
+                    <p class="text-3xl font-bold text-magenta">{{ pedidos_pendientes }}</p>
                 </div>
                 <div class="text-4xl">⏳</div>
             </div>
@@ -72,7 +65,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm">Ganancias Hoy</p>
-                    <p class="text-3xl font-bold text-green-600">${{ ganancias_hoy|floatformat:0 }}</p>
+                    <p class="text-3xl font-bold text-green">${{ ganancias_hoy|floatformat:0 }}</p>
                 </div>
                 <div class="text-4xl">💰</div>
             </div>
@@ -82,27 +75,14 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-gray-500 text-sm">Comida Rescatada</p>
-                    <p class="text-3xl font-bold text-blue-600">{{ kg_rescatados }} kg</p>
+                    <p class="text-3xl font-bold text-magenta">{{ kg_rescatados }} kg</p>
                 </div>
                 <div class="text-4xl">🌱</div>
             </div>
         </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <button onclick="abrirModalCrear()" class="bg-green-600 text-white p-4 rounded-xl hover:bg-green-700 transition flex items-center justify-center gap-2">
-            <span class="text-2xl">➕</span> Crear nuevo paquete
-        </button>
-        <a href="/paquetes/" class="bg-blue-600 text-white p-4 rounded-xl hover:bg-blue-700 transition flex items-center justify-center gap-2 text-center">
-            <span class="text-2xl">👁️</span> Ver todos mis paquetes
-        </a>
-        <a href="/admin/marketplace/paquetesorprendente/" class="bg-gray-600 text-white p-4 rounded-xl hover:bg-gray-700 transition flex items-center justify-center gap-2 text-center">
-            <span class="text-2xl">⚙️</span> Administración avanzada
-        </a>
-    </div>
-
-    <!-- Active Surprise Bags -->
+    <!-- Active Surprise Bags with Images -->
     <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
         <div class="bg-gray-50 px-6 py-4 border-b">
             <h2 class="text-xl font-bold">🎁 Paquetes Activos</h2>
@@ -113,9 +93,18 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {% for paquete in paquetes %}
                     <div class="border rounded-xl p-4 hover:shadow-lg transition">
+                        <!-- Package Image -->
+                        {% if paquete.imagen_principal %}
+                        <img src="{{ paquete.imagen_principal.url }}" alt="{{ paquete.titulo }}" class="w-full h-40 object-cover rounded-lg mb-3">
+                        {% else %}
+                        <div class="w-full h-40 bg-gradient-lunch rounded-lg flex items-center justify-center text-white text-4xl mb-3">
+                            🍱
+                        </div>
+                        {% endif %}
+                        
                         <div class="flex justify-between items-start mb-3">
                             <h3 class="font-bold text-lg">{{ paquete.titulo }}</h3>
-                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                            <span class="tag-magenta text-xs px-2 py-1 rounded-full">
                                 -{{ paquete.porcentaje_descuento }}%
                             </span>
                         </div>
@@ -123,7 +112,7 @@
                         <div class="flex justify-between items-center mb-3">
                             <div>
                                 <span class="text-gray-400 line-through">${{ paquete.precio_original }}</span>
-                                <span class="text-green-600 text-xl font-bold ml-2">${{ paquete.precio_descuento }}</span>
+                                <span class="text-green text-xl font-bold ml-2">${{ paquete.precio_descuento }}</span>
                             </div>
                             <span class="text-sm text-gray-500">📦 {{ paquete.restantes }} disponibles</span>
                         </div>
@@ -141,7 +130,7 @@
             {% else %}
                 <div class="text-center py-12">
                     <p class="text-gray-500 text-lg">No tienes paquetes activos</p>
-                    <button onclick="abrirModalCrear()" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700">
+                    <button onclick="abrirModalCrear()" class="mt-4 btn-primary text-white px-6 py-2 rounded-lg">
                         Crear mi primer paquete
                     </button>
                 </div>
@@ -203,40 +192,40 @@
     </div>
 </div>
 
-<!-- Modal Crear Paquete -->
+<!-- Modal Crear Paquete con Imagen -->
 <div id="modalCrear" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto">
-        <div class="bg-gradient-mexico text-white p-4 rounded-t-2xl">
+        <div class="bg-gradient-lunch text-white p-4 rounded-t-2xl">
             <h2 class="text-xl font-bold">🎁 Crear Nuevo Paquete</h2>
         </div>
         
-        <form method="post" action="/api/crear-paquete/" class="p-6 space-y-4">
+        <form method="post" action="/api/crear-paquete/" enctype="multipart/form-data" class="p-6 space-y-4">
             {% csrf_token %}
             
             <div>
                 <label class="block text-gray-700 font-semibold mb-2">Título del paquete</label>
-                <input type="text" name="titulo" required class="w-full border rounded-lg p-3 focus:outline-none focus:border-green-500" placeholder="Ej: Sorpresa Mexicana">
+                <input type="text" name="titulo" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta" placeholder="Ej: Sorpresa Mexicana">
             </div>
             
             <div>
                 <label class="block text-gray-700 font-semibold mb-2">Descripción</label>
-                <textarea name="descripcion" rows="3" class="w-full border rounded-lg p-3 focus:outline-none focus:border-green-500" placeholder="¿Qué incluye el paquete?"></textarea>
+                <textarea name="descripcion" rows="3" class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta" placeholder="¿Qué incluye el paquete?"></textarea>
             </div>
             
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-gray-700 font-semibold mb-2">Precio original</label>
-                    <input type="number" name="precio_original" step="0.01" required class="w-full border rounded-lg p-3 focus:outline-none focus:border-green-500">
+                    <input type="number" name="precio_original" step="0.01" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta">
                 </div>
                 <div>
                     <label class="block text-gray-700 font-semibold mb-2">Precio descuento</label>
-                    <input type="number" name="precio_descuento" step="0.01" required class="w-full border rounded-lg p-3 focus:outline-none focus:border-green-500">
+                    <input type="number" name="precio_descuento" step="0.01" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta">
                 </div>
             </div>
             
             <div>
                 <label class="block text-gray-700 font-semibold mb-2">Tipo de comida</label>
-                <select name="tipo_comida" class="w-full border rounded-lg p-3">
+                <select name="tipo_comida" class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta">
                     <option value="tacos">🌮 Tacos</option>
                     <option value="tortas">🥪 Tortas</option>
                     <option value="tamales">🫔 Tamales</option>
@@ -252,22 +241,33 @@
             
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-gray-700 font-semibold mb-2">Cantidad</label>
-                    <input type="number" name="cantidad" value="1" class="w-full border rounded-lg p-3">
+                    <label class="block text-gray-700 font-semibold mb-2">Cantidad disponible</label>
+                    <input type="number" name="cantidad" value="1" class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta">
                 </div>
+            </div>
+            
+            <!-- Image Upload Field -->
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">📸 Imagen del paquete</label>
+                <input type="file" name="imagen_principal" accept="image/*" id="imagenInput" 
+                       class="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:border-magenta">
+                <div id="imagePreviewContainer" class="mt-2 hidden">
+                    <img id="imagePreview" class="image-preview" alt="Vista previa">
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Sube una foto de tu paquete (opcional, max 5MB)</p>
             </div>
             
             <div>
                 <label class="block text-gray-700 font-semibold mb-2">Horario de recolección</label>
-                <input type="datetime-local" name="pickup_inicio" required class="w-full border rounded-lg p-3 mb-2">
-                <input type="datetime-local" name="pickup_fin" required class="w-full border rounded-lg p-3">
+                <input type="datetime-local" name="pickup_inicio" required class="w-full border border-gray-300 rounded-xl p-3 mb-2 focus:outline-none focus:border-magenta">
+                <input type="datetime-local" name="pickup_fin" required class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-magenta">
             </div>
             
             <div class="flex gap-3 pt-4">
-                <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition">
+                <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-bold">
                     ✅ Crear Paquete
                 </button>
-                <button type="button" onclick="cerrarModalCrear()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-400 transition">
+                <button type="button" onclick="cerrarModalCrear()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-300 transition">
                     Cancelar
                 </button>
             </div>
@@ -276,9 +276,26 @@
 </div>
 
 <script>
+// Image preview
+document.getElementById('imagenInput')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const preview = document.getElementById('imagePreview');
+            preview.src = event.target.result;
+            document.getElementById('imagePreviewContainer').classList.remove('hidden');
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
 function abrirModalCrear() {
     document.getElementById('modalCrear').classList.remove('hidden');
     document.getElementById('modalCrear').style.display = 'flex';
+    // Reset image preview
+    document.getElementById('imagePreviewContainer').classList.add('hidden');
+    document.getElementById('imagenInput').value = '';
 }
 
 function cerrarModalCrear() {
